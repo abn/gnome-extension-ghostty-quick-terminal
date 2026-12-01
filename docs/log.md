@@ -75,3 +75,15 @@ elsewhere.
   empty or different workspace no longer jumps back to another desktop.
 - Added an invisible open-edge drag handle and window-manager resize listener
   so resizing the quick terminal updates and persists `size`.
+
+## 2026-12-02
+
+- Documented on the approach page that the terminal is hidden by inhibiting
+  its window's mapped state, after other extensions were found treating the
+  hidden terminal as a window on screen, such as a panel that stayed opaque
+  because the hidden frame touched it.
+- Added decision record 0008 on hiding by inhibiting the mapped state,
+  superseding the actor hide in 0004.
+- Noted in the testing guide that the harness checks Mutter's own hidden state,
+  re-adoption on unlock next to a minimised second window of the terminal's
+  process, and that disabling ends a hidden terminal without showing it again.
