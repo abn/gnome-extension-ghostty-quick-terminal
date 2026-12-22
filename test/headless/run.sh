@@ -19,6 +19,8 @@ sandbox=$root/build/headless
 # sandbox writes land in the real profile.
 export XDG_CONFIG_HOME=$sandbox/config XDG_DATA_HOME=$sandbox/data XDG_CACHE_HOME=$sandbox/cache
 export WAYLAND_DISPLAY=wayland-ghostty-test GNOME_SHELL_SESSION_MODE=user
+# gnome-extensions info translates its labels under non-English locales.
+export LC_ALL=C.UTF-8
 unset DISPLAY XDG_SESSION_ID XDG_SESSION_TYPE
 
 if [[ "${HEADLESS_INNER:-}" != 1 ]]; then
