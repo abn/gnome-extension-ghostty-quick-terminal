@@ -62,8 +62,9 @@ gdbus call --session --dest org.gnome.Shell \
 
 ## How it works
 
-The extension spawns Ghostty through Mutter's own client API, so it knows
-which window is its own without guessing by class or title. Hiding asks
+The extension launches a dedicated Ghostty process and matches its window
+by pid, so it knows which window is its own without guessing by class or
+title. Hiding asks
 Mutter to stop showing the window, so the shell and other extensions see it
 as hidden, and hands focus back; showing lets Mutter show it again, then
 activates and animates it. Nothing polls, and no timer runs while the
