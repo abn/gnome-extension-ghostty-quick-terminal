@@ -30,7 +30,8 @@ method, checks that a Ghostty window owned by the extension sits at the
 expected rectangle, hides and shows it again, checking each time that Mutter
 itself reports the window hidden, then showing and focused, switches
 workspaces and locks the screen to check visibility is preserved, also with a
-minimised second window in the terminal's process, verifies focus restoration
+second window in the terminal's process (both visible and hidden with the
+other window minimised), verifies focus restoration
 never switches workspaces, drags the open edge and triggers a window-manager
 resize to check `size` persists across hide and show, changes the Ghostty
 config and checks the terminal moved, turns autohide on and checks that

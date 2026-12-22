@@ -87,3 +87,11 @@ elsewhere.
 - Noted in the testing guide that the harness checks Mutter's own hidden state,
   re-adoption on unlock next to a minimised second window of the terminal's
   process, and that disabling ends a hidden terminal without showing it again.
+
+## 2026-12-22
+
+- Kept the parked window id across screen locks so unlock re-adopts the quick
+  terminal instead of another window of the same Ghostty process, whether
+  parked visible or hidden.
+- Updated the testing guide to cover both visible and hidden multi-window
+  lock/unlock checks.

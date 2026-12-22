@@ -120,6 +120,10 @@ export class QuickTerminal {
         return this._window !== null;
     }
 
+    get windowId() {
+        return this._window ? this._window.get_id() : null;
+    }
+
     ownsWindow(window) {
         if (!window)
             return false;
@@ -137,46 +141,45 @@ export class QuickTerminal {
     }
 
     // Adopts a client launched earlier, for instance before a screen lock.
-    adopt(client, {visible} = {}) {
+    adopt(client, {visible, windowId} = {}) {
         this._client = client;
         client.onExit = () => this._onClientExit(client);
-        this._adoptOwnedWindow(null, {visible});
+        this._adoptOwnedWindow(null, {visible, windowId});
     }
 
-    // Takes the first window the client owns, if any. Used after a lock and
-    // when the current window closes while the process has another one.
-    // A window that is on its way out is still listed at that moment. A
-    // terminal parked hidden is the owned window that is still inhibited, so
-    // it goes first whatever other windows the process has.
-    _adoptOwnedWindow(closing = null, {visible} = {}) {
+    // Takes the window the client owns, preferring the parked window id, then
+    // an inhibited window, then the first owned window left. Used after a lock
+    // and when the current window closes while the process has another one.
+    // A window that is on its way out is still listed at that moment.
+    _adoptOwnedWindow(closing = null, {visible, windowId} = {}) {
         if (!this._client?.alive)
             return;
-        const actors = global.get_window_actors();
-        actors.sort((a, b) => b.meta_window.is_mapped_inhibited() - a.meta_window.is_mapped_inhibited());
-        for (const actor of actors) {
-            const window = actor.meta_window;
-            if (window !== closing && this._client.ownsWindow(window)) {
-                this._attach(window);
-                if (visible === false) {
-                    this._state = 'hidden';
-                    this._setActorState(hiddenState(this._config.position, this._target));
-                    this._setHidden(true);
-                    if (global.display.focus_window === window)
-                        this._restoreFocus();
-                } else if (visible === true) {
-                    this._state = 'visible';
-                    this._setActorState({x: 0, y: 0, opacity: 255});
-                    this._setHidden(false);
-                    this._syncHandle();
-                } else {
-                    this._state = actor.visible && !window.is_mapped_inhibited() ? 'visible' : 'hidden';
-                    if (this._state === 'visible')
-                        this._syncHandle();
-                    else
-                        this._setHidden(true);
-                }
-                return;
-            }
+        const owned = global.get_window_actors()
+            .filter(a => a.meta_window !== closing && this._client.ownsWindow(a.meta_window));
+        const actor = (windowId != null && owned.find(a => a.meta_window.get_id() === windowId)) ||
+            owned.find(a => a.meta_window.is_mapped_inhibited()) ||
+            owned[0];
+        if (!actor)
+            return;
+        const window = actor.meta_window;
+        this._attach(window);
+        if (visible === false) {
+            this._state = 'hidden';
+            this._setActorState(hiddenState(this._config.position, this._target));
+            this._setHidden(true);
+            if (global.display.focus_window === window)
+                this._restoreFocus();
+        } else if (visible === true) {
+            this._state = 'visible';
+            this._setActorState({x: 0, y: 0, opacity: 255});
+            this._setHidden(false);
+            this._syncHandle();
+        } else {
+            this._state = actor.visible && !window.is_mapped_inhibited() ? 'visible' : 'hidden';
+            if (this._state === 'visible')
+                this._syncHandle();
+            else
+                this._setHidden(true);
         }
     }
 

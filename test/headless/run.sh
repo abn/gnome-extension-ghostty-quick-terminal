@@ -268,9 +268,9 @@ ext_call Hide >/dev/null
 sleep 1
 step 'lock/unlock preserves hidden and non-autohide visibility'
 
-# The terminal's process can have a second window. With that window
-# minimised, so both are hidden, unlock must still re-adopt the parked
-# terminal and leave the other window alone.
+# The terminal's process can have a second window. Whether parked visible or
+# hidden (with that window minimised so both are hidden), unlock must still
+# re-adopt the parked terminal and leave the other window alone.
 qt_windows='global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal")'
 ext_call Show >/dev/null
 sleep 2
@@ -281,6 +281,13 @@ ev '(() => { const C = imports.gi.Clutter, t = imports.gi.GLib.get_monotonic_tim
 sleep 3
 count=$(ev "$qt_windows.length")
 [[ "$count" == 2 ]] || fail "expected a second window of the terminal's process, got $count"
+ev 'Main.screenShield.lock(false); "locked"' >/dev/null
+sleep 1
+ev 'Main.screenShield.deactivate(false); "unlocked"' >/dev/null
+sleep 1
+# [is the terminal, is_hidden, is_mapped_inhibited, is_on_all_workspaces, skip_taskbar]
+windows=$(ev "JSON.stringify($qt_windows.map(w=>[String(w.get_id())===\"$terminal_id\",w.is_hidden(),w.is_mapped_inhibited(),w.is_on_all_workspaces(),w.skip_taskbar]).sort())")
+[[ "$windows" == "[[false,false,false,false,false],[true,false,false,true,true]]" ]] || fail "unlock adopted the wrong window while visible: $windows"
 ext_call Hide >/dev/null
 sleep 1
 ev "$qt_windows.find(w=>String(w.get_id())!==\"$terminal_id\").minimize(); 'minimized'" >/dev/null

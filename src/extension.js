@@ -10,9 +10,10 @@ import {DBusApi} from './lib/dbus.js';
 import {ConfigWatcher, GhosttyClient, OVERRIDES_FILE, launchArgs, loadQuickTerminalConfig} from './lib/ghostty.js';
 import {QuickTerminal} from './lib/terminal.js';
 
-// The shell disables extensions when the screen locks. The Ghostty process
-// and its pre-lock visibility are parked here across that so running jobs
-// survive a lock without a hidden terminal reappearing on unlock.
+// The shell disables extensions when the screen locks. The Ghostty process,
+// its pre-lock visibility, and its window id (a plain number, not a window
+// reference) are parked here across that so running jobs survive a lock
+// without a hidden terminal reappearing or another window being adopted.
 let parked = null;
 
 export default class GhosttyQuickTerminalExtension extends Extension {
@@ -27,7 +28,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
                 this._settings.get_strv('extra-args'))),
         });
         if (parked?.client.alive)
-            this._terminal.adopt(parked.client, {visible: parked.visible});
+            this._terminal.adopt(parked.client, {visible: parked.visible, windowId: parked.windowId});
         parked = null;
 
         Main.wm.addKeybinding('toggle', this._settings,
@@ -44,6 +45,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
     disable() {
         const locked = Main.sessionMode.isLocked;
         const restoreVisible = locked && this._terminal.visible && !this._terminal.autohide;
+        const windowId = this._terminal.windowId;
         this._cancellable.cancel();
         this._cancellable = null;
         this._watcher.destroy();
@@ -55,7 +57,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         const client = this._terminal.destroy({keepHidden: locked && !restoreVisible});
         this._terminal = null;
         if (locked && client)
-            parked = {client, visible: restoreVisible};
+            parked = {client, visible: restoreVisible, windowId};
         else
             client?.terminate();
         this._settings = null;

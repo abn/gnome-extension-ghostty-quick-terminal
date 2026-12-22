@@ -101,8 +101,9 @@ the extension focuses `wl-clipboard` surfaces as they appear.
 ## Lock and disable
 
 Disabling the extension normally ends the Ghostty process. When the shell
-disables extensions because the screen locked, the process and its visibility
-are kept across the lock. A hidden terminal, or a visible one with
-`quick-terminal-autohide` enabled, stays hidden on lock and re-adopts as hidden
-on unlock, so running jobs survive a lock without bringing a dismissed
-terminal back into the foreground.
+disables extensions because the screen locked, the process, its visibility and
+its window id are kept across the lock. A hidden terminal, or a visible one
+with `quick-terminal-autohide` enabled, stays hidden on lock and re-adopts as
+hidden on unlock, and keeping the window id makes unlock re-adopt the quick
+terminal rather than another window of the same Ghostty process, whether
+parked visible or hidden.
